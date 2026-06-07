@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ourbit 儲備證明上鏈鑑識報告</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f7f8fa; --panel2:#eef1f5; --line:#e3e6ea;
+    --txt:#1a1d21; --muted:#6b7280; --amber:#c9820a; --amber-soft:#fdf3e0;
+    --red:#dc2626; --green:#059669; --blue:#2563eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;
+    line-height:1.75; padding:48px 20px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:840px;margin:0 auto}
+  header{border-bottom:2px solid var(--line);padding-bottom:28px;margin-bottom:36px}
+  .kicker{color:var(--amber);font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+  h1{font-size:34px;line-height:1.25;margin:14px 0 18px;font-weight:800;letter-spacing:-.5px}
+  .meta{color:var(--muted);font-size:13.5px;display:flex;gap:18px;flex-wrap:wrap}
+  .verdict{
+    display:inline-flex;align-items:center;gap:10px;margin-top:22px;
+    background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber);
+    padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;
+  }
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--amber)}
+  h2{font-size:21px;margin:44px 0 16px;font-weight:700;display:flex;align-items:center;gap:11px}
+  h2 .n{color:var(--amber);font-variant-numeric:tabular-nums;font-size:15px;border:1.5px solid var(--amber);border-radius:7px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  p{margin:13px 0;color:#33373d}
+  .lead{font-size:17.5px;color:var(--txt);background:var(--panel);border-left:3px solid var(--amber);padding:18px 22px;border-radius:0 10px 10px 0}
+  strong{color:#000}
+  .hl{color:var(--amber);font-weight:700}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:12px 15px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
+  td{font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:none}
+  tr.flag td{background:var(--amber-soft)}
+  tr.flag td:first-child{font-weight:700;color:var(--amber)}
+  .num{text-align:right}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card .label{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .card .big{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .card .sub{font-size:13px;color:var(--muted);margin-top:6px}
+  .card.bad{border-color:var(--amber)}
+  .card.bad .big{color:var(--amber)}
+  ul{margin:13px 0 13px 4px;list-style:none}
+  li{position:relative;padding-left:24px;margin:9px 0;color:#33373d}
+  li::before{content:"";position:absolute;left:4px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+  .callout{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:20px 0}
+  .callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+  .callout .t{font-weight:700;color:var(--amber);margin-bottom:6px;font-size:14.5px}
+  .ftx{background:#fdf1ee;border:1px solid #f0bcae;border-radius:12px;padding:22px;margin:22px 0}
+  .ftx .t{color:#c0392b;font-weight:800;font-size:16px;margin-bottom:8px}
+  .ftx{color:#5c3530}
+  .concl{background:var(--panel);border:1.5px solid var(--amber);border-radius:14px;padding:26px;margin:28px 0}
+  .concl h2{margin-top:0}
+  footer{margin-top:48px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  footer a{color:var(--blue);text-decoration:none}
+  code{background:var(--panel2);padding:2px 6px;border-radius:5px;font-size:13px}
+  .disc{font-size:11.5px;color:#9097a0;margin-top:14px;line-height:1.6}
+  @media(max-width:600px){.cards{grid-template-columns:1fr}h1{font-size:27px}body{padding:32px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">On-Chain Forensic Report</div>
+    <h1>Ourbit 儲備證明(PoR)上鏈鑑識報告</h1>
+    <div class="meta">
+      <span>調查日期:2026-06-07</span>
+      <span>方法:CMC + DefiLlama + DEX 聚合器交叉驗證</span>
+      <span>分析:0xLucas</span>
+    </div>
+    <div class="verdict"><span class="dot"></span>判讀:黃燈 — 自家幣灌水 + 薄儲備 + 負債黑盒</div>
+  </header>
+
+  <p class="lead">
+    Ourbit 不是 JuCoin 那種憑空捏造。它的儲備大頭掛在真鏈上(Bitcoin、Ethereum、Tron)。
+    問題在於,它把<strong>自己發的迷因幣 BITCH</strong> 算進儲備、佔 <span class="hl">17.5%</span>,
+    這是把 FTX 搞垮的同一套操作。更關鍵的是,儲備證明從頭到尾<strong>只證明資產端,沒證明負債端</strong>,
+    所以「能不能兌付用戶」這件事,它的 PoR 根本回答不了。
+  </p>
+
+  <h2><span class="n">1</span>儲備組成:大部分真鏈,但第二大是自家幣</h2>
+  <p>從 CoinMarketCap 自報資料整理(已從台幣換算回美金,總儲備約 $1.43 億):</p>
+  <table>
+    <thead><tr><th>資產</th><th>鏈</th><th class="num">約當美金</th><th class="num">佔比</th></tr></thead>
+    <tbody>
+      <tr><td>BTC</td><td>Bitcoin 原生</td><td class="num">~$31.9M</td><td class="num">22.3%</td></tr>
+      <tr class="flag"><td>BITCH</td><td>Solana(自家幣）</td><td class="num">~$25.0M</td><td class="num">17.5%</td></tr>
+      <tr><td>stETH</td><td>Ethereum</td><td class="num">~$21.0M</td><td class="num">14.7%</td></tr>
+      <tr><td>USDT</td><td>Ethereum + Tron</td><td class="num">~$18.6M</td><td class="num">~13%</td></tr>
+      <tr><td>USDG</td><td>穩定幣</td><td class="num">~$9.1M</td><td class="num">6.4%</td></tr>
+      <tr><td>ETH / BTCB / SOL</td><td>真鏈</td><td class="num">其餘</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">2</span>核心問題:第二大儲備是 Ourbit 自己發的迷因幣</h2>
+  <p>
+    <span class="hl">BITCH</span> 是 Ourbit 2025 年 3 月自己發行的代幣(他們吉祥物「Queen」的幣),
+    10 億顆供應。Ourbit 把這個自家幣計進自己的儲備證明,成為僅次於 BTC 的<strong>第二大持倉</strong>。
+  </p>
+  <div class="ftx">
+    <div class="t">⚠ 這就是 FTX / FTT 模式</div>
+    把 FTX 搞垮的,正是它拿自己印的幣(FTT)當儲備去背書用戶資產。真要擠兌的時候,
+    這種幣的價格會在你最需要變現的瞬間崩掉,帳面上的 $25M,出事時可能是 $0。
+  </div>
+
+  <h2><span class="n">3</span>實際查證:它的「紙面價值」性質坐實</h2>
+  <ul>
+    <li><strong>CoinGecko 沒有收錄</strong> Ourbit 的 BITCH(查詢只回傳兩個不相關的幣)</li>
+    <li><strong>DexScreener 搜不到任何像樣流動性</strong>,公開 Solana DEX 上同名的全是幾千鎂的 pump.fun 垃圾幣</li>
+    <li>換句話說,BITCH 的價格基本上<strong>只存在 Ourbit 自己的交易所裡</strong>。它自己定一個價,再用這個價把自家幣計進儲備,整個是循環自證</li>
+  </ul>
+
+  <h2><span class="n">4</span>獨立交叉驗證:自報 $143M,實際只看到 $88.8M</h2>
+  <p>用 DefiLlama(第三方獨立追蹤,自己上鏈算)對比 Ourbit 自報:</p>
+  <div class="cards">
+    <div class="card"><div class="label">Ourbit 自報(CMC)</div><div class="big">$143M</div><div class="sub">自己提報,CMC 標明「未查證」</div></div>
+    <div class="card bad"><div class="label">DefiLlama 獨立上鏈</div><div class="big">$88.8M</div><div class="sub">已不含 BITCH(無法定價被排除)</div></div>
+  </div>
+  <p>
+    兩者差了快 <span class="hl">$54M</span>。你問的「不算 BITCH 還剩多少」,答案就是這個獨立數字:
+    <strong>約 $88.8M</strong>。怎麼算,真實資產都比它對外喊的縮水一大截。
+  </p>
+
+  <h2><span class="n">5</span>最刺眼的對照:儲備 vs 日成交量</h2>
+  <p>正規交易所的儲備是日成交量的十幾倍。Ourbit 反過來:</p>
+  <table>
+    <thead><tr><th>交易所</th><th class="num">鏈上儲備</th><th class="num">日現貨量</th><th class="num">儲備 ÷ 成交量</th></tr></thead>
+    <tbody>
+      <tr><td>Binance</td><td class="num">$138.6B</td><td class="num">$7.6B</td><td class="num">~18×</td></tr>
+      <tr><td>OKX</td><td class="num">$22.2B</td><td class="num">$1.3B</td><td class="num">~17×</td></tr>
+      <tr class="flag"><td>Ourbit</td><td class="num">$88.8M</td><td class="num">$1,050M</td><td class="num">~0.085×</td></tr>
+    </tbody>
+  </table>
+  <p>
+    正規所儲備是日量的十幾倍,Ourbit 的<strong>日成交量反而是它全部儲備的約 12 倍</strong>。
+    只有兩種解釋:那 $10.5 億日成交量是刷出來的假量,或真有人在交易但錢不在它手上。兩種都不是好事。
+  </p>
+
+  <h2><span class="n">6</span>真正的盲點:負債端完全沒被證明</h2>
+  <div class="callout warn">
+    <div class="t">PoR 只證資產,不證負債</div>
+    Ourbit 官方說「1:1 全額儲備」,但這是行銷話術,不是證明。CMC 上它的 PoR 沒有儲備率、沒有負債數字,
+    驗證方式寫「由交易所直接提報」。沒有公開可驗證的負債默克爾樹(Merkle tree),用戶無法自驗餘額有沒有被算進負債。
+    資產 $88.8M,如果負債是 $200M,那就是嚴重資不抵債,而現在的 PoR 完全看不出來。FTX 倒之前也天天講 1:1。
+  </div>
+
+  <div class="concl">
+    <h2 style="border:none">結論</h2>
+    <p style="font-size:16.5px">
+      不算 BITCH,Ourbit 拿得出來的鏈上真實資產約 <span class="hl">$88.8M</span>。
+      但它有沒有能力兌付用戶,現有 PoR <strong>證明不了</strong>,因為它從頭到尾沒公開可驗證的負債。
+    </p>
+    <p>
+      三個已證實的事實疊起來:<strong>自家幣灌水 17.5%、獨立儲備比自報縮水 38%、日成交量是儲備的 12 倍</strong>。
+      我的判斷是:兌付小額散戶的日常提現大概沒問題,但真出現集中擠兌,$88.8M 撐不住一個號稱日成交 $10 億的盤子。
+      <strong>這不是一個你會想把大錢放進去過夜的地方。</strong>
+    </p>
+    <p class="disc">
+      誠實邊界:本報告未能獨立驗證 Ourbit 的實際負債總額(無人公開此數據),
+      因此「資不抵債」不作定論,僅以「已證實事實疊加 → 高風險」表述。
+    </p>
+  </div>
+
+  <footer>
+    <div><strong>資料來源</strong>:CoinMarketCap Ourbit 交易所頁、DefiLlama CEX API(api.llama.fi/cexs)、CoinGecko / DexScreener 查詢、Ourbit 官方新聞稿(BITCH 空投)。</div>
+    <div style="margin-top:8px"><strong>方法</strong>:依 <code>exchange-por-audit</code> 流程八步執行;判讀標準見 wiki 概念頁《交易所儲備證明鑑識》。</div>
+    <div class="disc">
+      本報告為個人上鏈鑑識分析,基於 2026-06-07 之公開鏈上與第三方數據,僅供研究參考,不構成投資建議。
+      交易所狀態與代幣價格會隨時間變動,結論為時點快照。
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
